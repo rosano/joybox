@@ -4,6 +4,7 @@ JBXPlayDetailToolbarArchiveButtonText: Archiver
 JBXPlayDetailToolbarUnarchiveButtonText: Désarchiver
 JBXPlayDetailToolbarDiscardButtonText: Jeter
 JBXPlayDetailToolbarDebugButtonText: Debug
+JBXPlayDetailAutoplayText: Lire automatiquement le suivant
 JBXPlayDetailMediaURLFieldText: URL
 JBXPlayDetailMediaOpenButtonText: Ouvrir
 JBXPlayDetailMediaFetchButtonText: Chercher

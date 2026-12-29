@@ -18,6 +18,7 @@ import JBXDocument from '../_shared/JBXDocument/main.js';
 import JBXSetting from '../_shared/JBXSetting/main.js';
 import JBXTransport from '../_shared/JBXTransport/main.js';
 import JBXPlayLogic from './ui-logic.js';
+import JBXAutoplay from './autoplay.js';
 import OLSKThrottle from 'OLSKThrottle';
 import OLSKRemoteStorage from 'OLSKRemoteStorage';
 import OLSKObject from 'OLSKObject';
@@ -506,6 +507,24 @@ const mod = {
 		window.open(url)
 	},
 
+	JBXPlayDetailDispatchEnded (inputData) {
+		const catalog = mod._OLSKCatalog.modPublic;
+		if (inputData !== catalog.OLSKCatalogDataItemSelected()) {
+			return;
+		}
+
+		const filter = catalog._OLSKCatalogDataFilterText();
+		const next = JBXAutoplay.JBXAutoplayNext(catalog._OLSKCatalogDataItemsAll().filter(function (e) {
+			return !filter || JBXPlayLogic.JBXPlayIsMatch(e, filter);
+		}), inputData);
+
+		if (next) {
+			catalog.OLSKCatalogSelect(next);
+		}
+
+		return next;
+	},
+
 	JBXPlayDetailDispatchQueue () {
 		mod.ControlDocumentQueue(mod._OLSKCatalog.modPublic.OLSKCatalogDataItemSelected());
 	},
@@ -862,6 +881,7 @@ import OLSKUIAssets from 'OLSKUIAssets';
 			JBXPlayDetailDispatchDiscard={ mod.JBXPlayDetailDispatchDiscard }
 			JBXPlayDetailDispatchDebug={ mod.JBXPlayDetailDispatchDebug }
 			JBXPlayDetailDispatchQueue={ mod.JBXPlayDetailDispatchQueue }
+			JBXPlayDetailDispatchEnded={ mod.JBXPlayDetailDispatchEnded }
 			bind:this={ mod._JBXPlayDetail }
 			/>
 	</div>

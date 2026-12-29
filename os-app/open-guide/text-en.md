@@ -63,6 +63,8 @@ Editing the same item on multiple devices at the same time can result in data lo
 
 The items are grouped at the top of the list in a section called *JBXPlayChunkInboxText*. These mostly behave like any other item, but they are not editable and will not appear without clicking the shared link. Try a [sample playlist](https://go.rosano.ca/joybox-sample-playlist).
 
+To listen continuously, select a YouTube or Vimeo item, check *JBXPlayDetailAutoplayText*, and press play in the player. Joybox moves to the next supported item in the filtered inbox, skipping other links and stopping at the end. Uncheck the box to stop after the current item. If your browser blocks automatic playback, press play on the next item.
+
 Clear the inbox by pressing *JBXPlayClearInboxButtonText*.
 
 Add an inbox item to your collection by pressing the *JBXPlayDetailToolbarQueueButtonText* button.

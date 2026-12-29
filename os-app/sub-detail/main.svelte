@@ -8,6 +8,7 @@ export let JBXPlayDetailDispatchFetch;
 export let JBXPlayDetailDispatchUpdate;
 export let JBXPlayDetailDispatchDiscard;
 export let JBXPlayDetailDispatchQueue;
+export let JBXPlayDetailDispatchEnded = null;
 export let OLSKTaxonomySuggestionItems = [];
 export let _DebugLauncher = false;
 
@@ -21,6 +22,11 @@ export const modPublic = {
 
 import { OLSKLocalized } from 'OLSKInternational';
 import { OLSK_SPEC_UI } from 'OLSKSpec';
+
+import JBXAutoplay from '../open-play/autoplay.js';
+
+let autoplay = false;
+let autoplayItem = null;
 
 const mod = {
 
@@ -75,9 +81,35 @@ const mod = {
 		JBXPlayDetailDispatchUpdate();
 	},
 
+	LifecyclePlayerDidCreate (frame) {
+		const item = JBXPlayDetailItem;
+		if (!player || !JBXPlayDetailDispatchEnded) {
+			return;
+		}
+
+		return JBXAutoplay.JBXAutoplayWatch(frame, player, function () {
+			if (autoplay && item === JBXPlayDetailItem) {
+				const next = JBXPlayDetailDispatchEnded(item);
+				if (next) {
+					autoplayItem = next;
+				} else {
+					autoplay = false;
+				}
+			}
+		});
+	},
+
 	// REACT
 
 	ReactItem (inputData) {
+		if (JBXPlayDetailItem !== autoplayItem) {
+			autoplayItem = null;
+		}
+
+		if (!JBXPlayDetailItem.$JBXDocumentIsInbox) {
+			autoplay = false;
+		}
+
 		if (mod.__HOTFIX_ITEM_IDS.includes(inputData)) {
 			return;
 		}
@@ -94,6 +126,8 @@ const mod = {
 $: {
 	mod.ReactItem(JBXPlayDetailItem.JBXDocumentID)
 }
+
+$: player = JBXAutoplay.JBXAutoplayPlayer(JBXPlayDetailItem, JBXPlayDetailItem === autoplayItem, window.location.origin);
 
 import OLSKUIAssets from 'OLSKUIAssets';
 import OLSKTaxonomy from 'OLSKTaxonomy';
@@ -147,14 +181,21 @@ import { fade } from 'svelte/transition';
 {#if JBXPlayDetailItem.JBXDocumentURL }
 
 {#if JBXPlayDetailItem.JBXDocumentEmbedURL }
-	{#key JBXPlayDetailItem.JBXDocumentEmbedURL}
+	{#key JBXPlayDetailItem.JBXDocumentID + ':' + JBXPlayDetailItem.JBXDocumentEmbedURL}
 		<div in:fade="{{ delay: OLSK_SPEC_UI() ? 0 : 250, duration: OLSK_SPEC_UI() ? 0 : 300 }}">
-			<iframe class="JBXPlayDetailMediaPlayer" width="100%" height="280" src={ JBXPlayDetailItem.JBXDocumentEmbedURL } frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+			<iframe class="JBXPlayDetailMediaPlayer" width="100%" height="280" use:mod.LifecyclePlayerDidCreate src={ player ? player.href : JBXPlayDetailItem.JBXDocumentEmbedURL } frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 		</div>
 	{/key}
 {/if}
 
 <div class="JBXPlayDetailMedia OLSKDecor OLSKDecorBigForm">
+
+	{#if player && JBXPlayDetailDispatchEnded }
+		<label>
+			<input class="JBXPlayDetailAutoplay" type="checkbox" bind:checked={ autoplay } />
+			{ OLSKLocalized('JBXPlayDetailAutoplayText') }
+		</label>
+	{/if}
 
 	<p class="JBXPlayDetailLink">
 		<input class="JBXPlayDetailMediaURLField" placeholder={ OLSKLocalized('JBXPlayDetailMediaURLFieldText') } type="text" disabled bind:value={ JBXPlayDetailItem.JBXDocumentURL } />
